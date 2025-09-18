@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Боковое меню -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-info">
+                    <img src="assets/icons/user-avatar.png" alt="Avatar" class="user-avatar">
+                    <span class="user-name">Ваше имя</span>
+                </div>
+                <button class="new-chat-btn">+</button>
+            </div>
+
+            <div class="search-container">
+                <input type="text" placeholder="Поиск..." class="search-input">
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="chats">Чаты</button>
+                <button class="nav-item" data-section="contacts">Контакты</button>
+                <button class="nav-item" data-section="settings">Настройки</button>
+            </nav>
+
+            <div class="chats-list">
+                <!-- Список чатов будет генерироваться через JavaScript -->
+            </div>
+        </div>
+
+        <!-- Основное содержимое -->
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="chat-info">
+                    <img src="" alt="" class="chat-avatar" id="current-chat-avatar">
+                    <div>
+                        <h3 id="current-chat-name">Выберите чат</h3>
+                        <span id="current-chat-status">онлайн</span>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn">📞</button>
+                    <button class="action-btn">🎥</button>
+                    <button class="action-btn">⋮</button>
+                </div>
+            </div>
+
+            <div class="messages-container">
+                <div class="messages-list" id="messages-list">
+                    <!-- Сообщения будут добавляться через JavaScript -->
+                    <div class="no-chat-selected">
+                        <p>Выберите чат чтобы начать общение</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="message-input-container">
+                <div class="input-actions">
+                    <button class="attach-btn">📎</button>
+                    <button class="emoji-btn">😊</button>
+                </div>
+                <input type="text" placeholder="Введите сообщение..." class="message-input" id="message-input">
+                <button class="send-btn" id="send-btn">➤</button>
+            </div>
+        </div>
+
+        <!-- Контекстное меню (появляется при нажатии ⋮) -->
+        <div class="context-menu" id="context-menu">
+            <button class="context-item">Информация о чате</button>
+            <button class="context-item">Очистить историю</button>
+            <button class="context-item">Покинуть чат</button>
+        </div>
+    </div>
+
+    <script src="scripts/app.js"></script>
+</body>
+</html>
