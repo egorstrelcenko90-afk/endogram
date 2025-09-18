@@ -1,0 +1,254 @@
+class Messenger {
+    constructor() {
+        this.currentChat = null;
+        this.chats = this.loadChats();
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.renderChats();
+        this.setupMockData();
+    }
+
+    setupEventListeners() {
+        // Навигация
+        document.querySelectorAll('.nav-item').forEach(button => {
+            button.addEventListener('click', (e) => {
+                this.switchSection(e.target.dataset.section);
+            });
+        });
+
+        // Отправка сообщения
+        document.getElementById('send-btn').addEventListener('click', () => this.sendMessage());
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.sendMessage();
+        });
+
+        // Контекстное меню
+        document.querySelector('.action-btn:last-child').addEventListener('click', (e) => {
+            this.toggleContextMenu(e);
+        });
+
+        // Закрытие контекстного меню при клике вне его
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.context-menu') && !e.target.closest('.action-btn:last-child')) {
+                document.getElementById('context-menu').style.display = 'none';
+            }
+        });
+    }
+
+    switchSection(section) {
+        // Убираем активный класс у всех кнопок
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        // Добавляем активный класс текущей кнопке
+        document.querySelector(`[data-section="${section}"]`).classList.add('active');
+        
+        // Здесь можно добавить логику переключения разделов
+        console.log(`Переключение на раздел: ${section}`);
+    }
+
+    renderChats() {
+        const chatsList = document.querySelector('.chats-list');
+        chatsList.innerHTML = '';
+
+        this.chats.forEach(chat => {
+            const chatElement = document.createElement('div');
+            chatElement.className = 'chat-item';
+            chatElement.innerHTML = `
+                <img src="${chat.avatar}" alt="${chat.name}" class="chat-avatar">
+                <div class="chat-info">
+                    <div class="chat-name">${chat.name}</div>
+                    <div class="last-message">${chat.lastMessage || 'Нет сообщений'}</div>
+                </div>
+                <div class="chat-meta">
+                    <div class="chat-time">${chat.lastMessageTime || ''}</div>
+                    ${chat.unreadCount > 0 ? `<div class="unread-count">${chat.unreadCount}</div>` : ''}
+                </div>
+            `;
+
+            chatElement.addEventListener('click', () => this.selectChat(chat.id));
+            chatsList.appendChild(chatElement);
+        });
+    }
+
+    selectChat(chatId) {
+        this.currentChat = this.chats.find(chat => chat.id === chatId);
+        this.updateChatHeader();
+        this.renderMessages();
+        
+        // Помечаем сообщения как прочитанные
+        this.markAsRead(chatId);
+    }
+
+    updateChatHeader() {
+        if (this.currentChat) {
+            document.getElementById('current-chat-name').textContent = this.currentChat.name;
+            document.getElementById('current-chat-avatar').src = this.currentChat.avatar;
+            document.getElementById('current-chat-status').textContent = this.currentChat.status || 'онлайн';
+        }
+    }
+
+    renderMessages() {
+        const messagesList = document.getElementById('messages-list');
+        messagesList.innerHTML = '';
+
+        if (!this.currentChat || !this.currentChat.messages) {
+            messagesList.innerHTML = '<div class="no-chat-selected"><p>Выберите чат чтобы начать общение</p></div>';
+            return;
+        }
+
+        this.currentChat.messages.forEach(message => {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${message.type}`;
+            messageElement.innerHTML = `
+                <div class="message-text">${message.text}</div>
+                <div class="message-time">${message.time}</div>
+            `;
+            messagesList.appendChild(messageElement);
+        });
+
+        // Прокрутка к последнему сообщению
+        messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
+    sendMessage() {
+        const input = document.getElementById('message-input');
+        const text = input.value.trim();
+        
+        if (!text || !this.currentChat) return;
+
+        const newMessage = {
+            id: Date.now(),
+            text: text,
+            time: this.getCurrentTime(),
+            type: 'outgoing'
+        };
+
+        // Добавляем сообщение в текущий чат
+        this.currentChat.messages.push(newMessage);
+        this.currentChat.lastMessage = text;
+        this.currentChat.lastMessageTime = this.getCurrentTime();
+
+        // Обновляем интерфейс
+        this.renderMessages();
+        this.renderChats();
+        
+        // Очищаем input
+        input.value = '';
+
+        // Сохраняем в localStorage
+        this.saveChats();
+
+        // Имитация ответа (можно удалить в реальном приложении)
+        setTimeout(() => this.simulateReply(), 1000);
+    }
+
+    simulateReply() {
+        if (!this.currentChat) return;
+
+        const replies = [
+            'Привет! Как дела?',
+            'Интересно...',
+            'Хорошо, договорились!',
+            'Спасибо за информацию',
+            'Увидимся завтра!'
+        ];
+
+        const replyMessage = {
+            id: Date.now(),
+            text: replies[Math.floor(Math.random() * replies.length)],
+            time: this.getCurrentTime(),
+            type: 'incoming'
+        };
+
+        this.currentChat.messages.push(replyMessage);
+        this.currentChat.lastMessage = replyMessage.text;
+        this.currentChat.lastMessageTime = this.getCurrentTime();
+
+        this.renderMessages();
+        this.renderChats();
+        this.saveChats();
+    }
+
+    markAsRead(chatId) {
+        const chat = this.chats.find(c => c.id === chatId);
+        if (chat) {
+            chat.unreadCount = 0;
+            this.renderChats();
+            this.saveChats();
+        }
+    }
+
+    toggleContextMenu(e) {
+        const menu = document.getElementById('context-menu');
+        const isVisible = menu.style.display === 'block';
+        
+        menu.style.display = isVisible ? 'none' : 'block';
+        menu.style.left = e.pageX + 'px';
+        menu.style.top = e.pageY + 'px';
+    }
+
+    getCurrentTime() {
+        return new Date().toLocaleTimeString('ru-RU', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+    }
+
+    setupMockData() {
+        // Если чатов нет, создаем mock данные
+        if (this.chats.length === 0) {
+            this.chats = [
+                {
+                    id: 1,
+                    name: 'Анна Петрова',
+                    avatar: 'assets/icons/user1.png',
+                    status: 'онлайн',
+                    lastMessage: 'Привет! Как дела?',
+                    lastMessageTime: '12:30',
+                    unreadCount: 3,
+                    messages: [
+                        {
+                            id: 1,
+                            text: 'Привет!',
+                            time: '12:25',
+                            type: 'incoming'
+                        },
+                        {
+                            id: 2,
+                            text: 'Как дела?',
+                            time: '12:26',
+                            type: 'incoming'
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'Иван Сидоров',
+                    avatar: 'assets/icons/user2.png',
+                    status: 'был(а) 5 мин назад',
+                    lastMessage: 'Договорились на завтра',
+                    lastMessageTime: '11:45',
+                    unreadCount: 0,
+                    messages: []
+                }
+            ];
+            this.saveChats();
+        }
+    }
+
+    saveChats() {
+        localStorage.setItem('messenger-chats', JSON.stringify(this.chats));
+    }
+
+    loadChats() {
+        const saved = localStorage.getItem('messenger-chats');
+        return saved ? JSON.parse(saved) : [];
+    }
+}
+
+// Инициализация приложения
+document.addEventListener('DOMContentLoaded', () => {
+    new Messenger();
+});
